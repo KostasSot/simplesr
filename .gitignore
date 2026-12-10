@@ -1,0 +1,10 @@
+# build output
+dist/
+*.zip
+
+# OS / editor junk
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
