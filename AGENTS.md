@@ -26,7 +26,7 @@ working copy directly.
 | `LootTracker.lua` | `LOOT_OPENED` announcements, roll sessions, `CHAT_MSG_SYSTEM` roll parsing, `/sr test` |
 | `UI.lua` | Main window and its tabs (Raid, Loot, All Reserves, Ranks & Options, Import, Loot History, Winners) |
 | `RollUI.lua` | Roll Tracker window |
-| `.github/workflows/release.yml` | Builds the installable zip and publishes a release on push to `main` |
+| `.github/workflows/release.yml` | Builds the installable zip and publishes a release of this repo on push to `main` |
 | `.github/CODEOWNERS` | Auto-requests a review from `@KostasSot` on every PR |
 
 The game only loads files listed in the `.toc`, in that order; `README.md`, `AGENTS.md` and
@@ -72,18 +72,16 @@ publish a release. GitHub enforces this: `main` only accepts merged pull request
 
 Releases are fully automatic. **Do not create tags or releases by hand.**
 
-- This source repo is **public** and `main` is **protected**: no direct or force pushes, changes
-  only through pull requests. Players download from the **releases repo**
-  `KostasSot/simplesr-releases`, which only contains release zips (no code).
-  The in-game update link (`ns.RELEASES_URL` in `Core.lua`) points there.
+- This repo is **public** and `main` is **protected**: no direct or force pushes, changes only
+  through pull requests. Players download from this repo's **Releases** page
+  (https://github.com/KostasSot/simplesr/releases/latest). The in-game update link
+  (`ns.RELEASES_URL` in `Core.lua`) points there.
 - On every push to `main`, `.github/workflows/release.yml` reads `## Version:` from `SimpleSR.toc`.
-- If release `v<version>` doesn't exist in the releases repo yet, it builds `SimpleSR.zip`
-  (a `SimpleSR/` folder with the `.toc` and the files it lists), publishes release `v<version>`
-  there with the commit titles since the previous tag as notes, and tags the source commit
-  `v<version>`. Commit titles become public in those notes: keep them free of secrets.
+- If release `v<version>` doesn't exist yet, it builds `SimpleSR.zip` (a `SimpleSR/` folder
+  with the `.toc` and the files it lists) and publishes release `v<version>` (tagging the merged
+  commit) with the commit titles since the previous tag as notes.
 - If that version is already released, nothing happens.
-- Publishing uses the Actions secret `RELEASES_TOKEN` (fine-grained token, Contents read/write on
-  the releases repo only). If it's missing or expired, the workflow fails with a clear error.
+- Publishing uses the built-in `GITHUB_TOKEN` (`contents: write`); no secrets to maintain.
 
 **So: if a PR should ship to players, bump `## Version:` in `SimpleSR.toc` in that PR.**
 The in-game version (`ns.version`) is read from the same line.
