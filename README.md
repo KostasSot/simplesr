@@ -18,8 +18,8 @@ Soft Reserve (SR) loot manager for **World of Warcraft 3.3.5a** (WotLK), built f
 
 ## Install
 
-Players download the addon from the public releases page:
-**https://github.com/KostasSot/simplesr-releases/releases/latest**
+Download the addon from the releases page:
+**https://github.com/KostasSot/simplesr/releases/latest**
 
 1. Download **SimpleSR.zip**
 2. Close WoW
