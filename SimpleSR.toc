@@ -1,0 +1,15 @@
+## Interface: 30300
+## Title: SimpleSR
+## Notes: Soft Reserve (SR) loot manager: guild-rank SR limits, ICC/RS item picker, whisper reservations, roll tracking.
+## Author: SimpleSR
+## Version: 1.3.0
+## SavedVariables: SimpleSR_DB
+
+Core.lua
+ItemDB.lua
+Raid.lua
+VersionCheck.lua
+Import.lua
+LootTracker.lua
+UI.lua
+RollUI.lua
