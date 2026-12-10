@@ -1,6 +1,7 @@
 name: Release
 
-# The source repo is private, so players can't download from it.
+# Players download from a separate PUBLIC releases repo that only holds zips.
+# main is protected: it only changes through merged PRs.
 # Every push to main (i.e. every merged PR) checks the version in the .toc.
 # If that version isn't released yet, it builds the installable zip and
 # publishes it as a release in the PUBLIC releases repo (zips only, no code),

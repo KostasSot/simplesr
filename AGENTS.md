@@ -46,7 +46,7 @@ the game nor the release zip will include it.
 ## Git workflow
 
 **Never commit or push directly to `main`.** `main` is the release branch: every push to it can
-publish a release.
+publish a release. GitHub enforces this: `main` only accepts merged pull requests.
 
 1. **Start from up-to-date `main`:**
    ```sh
@@ -72,7 +72,8 @@ publish a release.
 
 Releases are fully automatic. **Do not create tags or releases by hand.**
 
-- This source repo is **private**. Players download from the **public releases repo**
+- This source repo is **public** and `main` is **protected**: no direct or force pushes, changes
+  only through pull requests. Players download from the **releases repo**
   `KostasSot/simplesr-releases`, which only contains release zips (no code).
   The in-game update link (`ns.RELEASES_URL` in `Core.lua`) points there.
 - On every push to `main`, `.github/workflows/release.yml` reads `## Version:` from `SimpleSR.toc`.
