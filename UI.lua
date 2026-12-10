@@ -1084,9 +1084,15 @@ local function BuildRanksPanel(parent)
         "Needs raid leader or assist; falls back to raid chat otherwise.")
     rw:SetPoint("TOPLEFT", 376, -22 - #opts * 26)
     tinsert(p.checks, rw)
+    local mm = U.Check(p, "Show minimap button",
+        function() return ns.MinimapButton.IsShown() end,
+        function(v) ns.MinimapButton.SetShown(v) end,
+        "Left-click opens SimpleSR, right-click the Roll Tracker, drag to move it. Same as /sr minimap.")
+    mm:SetPoint("TOPLEFT", 376, -22 - (#opts + 1) * 26)
+    tinsert(p.checks, mm)
 
     local qLabel = U.Text(p, "GameFontHighlightSmall", "Announce unreserved drops of quality:")
-    qLabel:SetPoint("TOPLEFT", 380, -30 - (#opts + 1) * 26)
+    qLabel:SetPoint("TOPLEFT", 380, -30 - (#opts + 2) * 26)
     p.qBtns = {}
     local prev
     for _, q in ipairs({ 2, 3, 4, 5 }) do
@@ -1263,6 +1269,116 @@ local function BuildHistoryPanel(parent)
         end
         self.list:Finish(n)
         if n == 0 then self.empty:Show() else self.empty:Hide() end
+    end
+
+    return p
+end
+
+-- ================================== COMMANDS TAB =====================================================
+-- Reference of every slash command and every !sr chat command. Static text in a scroll list.
+local COMMANDS = {
+    { "Raiders: whisper the raid leader (or type in raid chat if enabled)" },
+    { "!sr [item]", "Reserve an item (1 SR). Item name or shift-click link." },
+    { "!sr 3 [item]", "Put 3 SRs on one item = 3 rolls (also: [item] x3, all [item])." },
+    { "!sr", "Show your reserves." },
+    { "!sr left", "How many SRs you have left (also: remaining, count, srs)." },
+    { "!sr remove [item]", "Remove 1 SR from an item (also: del, -)." },
+    { "!sr remove all [item]", "Remove every SR you put on that item." },
+    { "!sr help", "Short help, whispered back." },
+    {},
+    { "Windows" },
+    { "/sr", "Open / close SimpleSR (or left-click the minimap button)." },
+    { "/sr raid  /sr loot  /sr ranks", "Open the Raid / Loot (ICC/RS) / Ranks & Options tab." },
+    { "/sr reserves  /sr import", "Open the All Reserves / Import tab." },
+    { "/sr history  /sr winners", "Open the Loot History / Winners tab." },
+    { "/sr rolls", "Open / close the Roll Tracker (or right-click the minimap button)." },
+    { "/sr scale 1.2", "Zoom the windows (0.7 - 1.8). Same as the - / + buttons." },
+    { "/sr minimap", "Show / hide the minimap button." },
+    {},
+    { "Raid setup" },
+    { "/sr newraid", "Clear reserves, +/- adjustments and winners for a new raid." },
+    { "/sr instance icc|rs", "Select Icecrown Citadel or Ruby Sanctum." },
+    { "/sr diff 10n|10h|25n|25h", "Select the difficulty." },
+    { "/sr lock  /sr unlock", "Stop / allow new reservations." },
+    { "/sr adjust <player> +1|-1", "Give or take SRs from one player for this raid." },
+    { "/sr list", "Announce the reserve list in chat." },
+    { "/sr settings", "Print the current settings." },
+    {},
+    { "Reserves" },
+    { "/sr add <player> <item>", "Add a reserve for a player." },
+    { "/sr del <player> <item>", "Remove a player's reserve." },
+    { "/sr hr <player> <item>", "Hard reserve: the item goes to that player, no roll." },
+    { "/sr hr del <item>", "Remove a hard reserve." },
+    { "/sr clear", "Clear all soft + hard reserves." },
+    { "/sr clear history", "Clear the loot history." },
+    {},
+    { "Rolls" },
+    { "/sr roll <item>", "Start a roll for an item (link or item ID)." },
+    { "/sr end", "End the roll and announce the winner." },
+    { "/sr cancel", "Cancel the current roll." },
+    { "/sr test", "Simulate a boss drop and rolls (only you see it)." },
+    {},
+    { "Options" },
+    { "/sr default <n>", "SRs for players not in the guild." },
+    { "/sr whispers on|off", "Accept !sr by whisper." },
+    { "/sr raidchat on|off", "Accept !sr typed in raid chat." },
+    { "/sr stack on|off", "Allow several SRs on the same item." },
+    { "/sr channel raid|rw", "Announce in raid chat or raid warning." },
+    { "/sr quality 0-5", "Lowest quality announced for unreserved drops (4 = epic)." },
+    { "/sr mlonly on|off", "Announce loot only as master looter / leader." },
+    { "/sr consume on|off", "A won item uses up the SR." },
+    { "/sr resetranks", "Restore the default ranks (Thor, Kindred, Wiping, Ascender)." },
+    {},
+    { "Updates" },
+    { "/sr version", "Show your version and the download link." },
+    { "/sr testupdate", "Pretend a new version exists (to see the Update button)." },
+}
+
+local function BuildCommandsPanel(parent)
+    local p = CreateFrame("Frame", nil, parent)
+    p:SetAllPoints(parent)
+
+    local intro = U.Text(p, "GameFontNormalSmall",
+        "All commands. Type them in chat. |cff9d9d9d(/simplesr works too)|r")
+    intro:SetPoint("TOPLEFT", 4, -2)
+
+    local box = U.Inset(p)
+    box:SetPoint("TOPLEFT", 0, -20)
+    box:SetPoint("BOTTOMRIGHT", 0, 4)
+
+    p.list = U.ScrollList(box, "SimpleSRCommandsScroll", 18, function(content)
+        local row = CreateFrame("Frame", nil, content)
+        row.cmd = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        row.cmd:SetPoint("LEFT", 10, 0)
+        row.cmd:SetWidth(230)
+        row.cmd:SetJustifyH("LEFT")
+        row.desc = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        row.desc:SetPoint("LEFT", row.cmd, "RIGHT", 8, 0)
+        row.desc:SetPoint("RIGHT", row, "RIGHT", -6, 0)
+        row.desc:SetJustifyH("LEFT")
+        row.desc:SetHeight(18)
+        return row
+    end)
+    p.list:SetPoint("TOPLEFT", 6, -6)
+    p.list:SetPoint("BOTTOMRIGHT", -28, 6)
+
+    function p:Update()
+        for i, c in ipairs(COMMANDS) do
+            local row = self.list:GetRow(i)
+            if c[2] then
+                row.cmd:SetText("|cffffd100" .. c[1]:gsub("|", "||") .. "|r")
+                row.desc:SetText(c[2])
+            elseif c[1] then
+                row.cmd:SetText("|cff00ccff" .. c[1] .. "|r")
+                row.desc:SetText("")
+            else
+                row.cmd:SetText("")
+                row.desc:SetText("")
+            end
+            -- section titles span the whole row
+            row.cmd:SetWidth((c[1] and not c[2]) and 700 or 230)
+        end
+        self.list:Finish(#COMMANDS)
     end
 
     return p
@@ -1470,11 +1586,12 @@ local function BuildMain()
         { "import", "Import", BuildImportPanel },
         { "history", "Loot History", BuildHistoryPanel },
         { "winners", "Winners", BuildWinnersPanel },
+        { "commands", "Commands", BuildCommandsPanel },
     }
     local prev
     for _, d in ipairs(defs) do
         local key = d[1]
-        local tab = U.Button(main, d[2], 112, 22)
+        local tab = U.Button(main, d[2], 100, 22)
         if prev then tab:SetPoint("LEFT", prev, "RIGHT", 2, 0)
         else tab:SetPoint("TOPLEFT", 18, -40) end
         tab:SetScript("OnClick", function() SelectTab(key) end)

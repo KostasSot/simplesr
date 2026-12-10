@@ -130,13 +130,23 @@ local function ApplyVisibility()
     end
 end
 
+function MinimapButton.IsShown()
+    return not Settings().hide
+end
+
+-- Used by the "Show minimap button" checkbox (Ranks & Options).
+function MinimapButton.SetShown(show)
+    Settings().hide = not show
+    ApplyVisibility()
+end
+
 function MinimapButton.Toggle()
     local m = Settings()
-    m.hide = not m.hide
-    ApplyVisibility()
+    MinimapButton.SetShown(m.hide)
     ns.Print(m.hide
-        and "Minimap button hidden. /sr minimap to show it again."
+        and "Minimap button hidden. /sr minimap or Ranks & Options to show it again."
         or "Minimap button shown.")
+    ns.Refresh()
 end
 
 -- PLAYER_LOGIN fires after ADDON_LOADED, so ns.db exists.
