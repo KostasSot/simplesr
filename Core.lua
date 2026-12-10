@@ -431,12 +431,12 @@ local function PrintSettings()
 end
 
 local HELP = {
-    "|cffffd100/sr|r - toggle the main window",
+    "|cffffd100/sr|r - toggle the main window  (|cffffd100/sr commands|r opens the Commands tab)",
     "|cffffd100/sr raid|r / |cffffd100/sr loot|r / |cffffd100/sr ranks|r - open the Raid / Loot / Ranks tab",
     "|cffffd100/sr newraid|r - clear reserves and SR adjustments for a new raid",
     "|cffffd100/sr resetranks|r - restore the default ranks (Thor, Kindred, Wiping, Ascender)",
     "|cffffd100/sr lock|r / |cffffd100/sr unlock|r - stop / allow whisper reservations",
-    "|cffffd100/sr instance icc|rs|r  |cffffd100/sr diff 10n|10h|25n|25h|r - select the raid",
+    "|cffffd100/sr instance icc/rs|r  |cffffd100/sr diff 10n/10h/25n/25h|r - select the raid",
     "|cffffd100/sr show|r - open the main window",
     "|cffffd100/sr list|r - print the reserve list to chat",
     "|cffffd100/sr import|r - open the import tab",
@@ -448,10 +448,11 @@ local HELP = {
     "|cffffd100/sr hr <player> <item>|r / |cffffd100/sr hr del <item>|r - set / remove a hard reserve",
     "|cffffd100/sr roll <item>|r - start a roll for an item (link or id)",
     "|cffffd100/sr end|r / |cffffd100/sr cancel|r - finish / cancel the current roll",
-    "|cffffd100/sr default <n>|r (SRs for non-guild)  |cffffd100/sr stack on|off|r  |cffffd100/sr channel raid|rw|r",
-    "|cffffd100/sr whispers on|off|r  |cffffd100/sr raidchat on|off|r  |cffffd100/sr adjust <player> <+n|-n>|r",
-    "|cffffd100/sr quality <0-5>|r  |cffffd100/sr mlonly on|off|r  |cffffd100/sr consume on|off|r",
+    "|cffffd100/sr default <n>|r (SRs for non-guild)  |cffffd100/sr stack on/off|r  |cffffd100/sr channel raid/rw|r",
+    "|cffffd100/sr whispers on/off|r  |cffffd100/sr raidchat on/off|r  |cffffd100/sr adjust <player> <+n/-n>|r",
+    "|cffffd100/sr quality <0-5>|r  |cffffd100/sr mlonly on/off|r  |cffffd100/sr consume on/off|r",
     "|cffffd100/sr test|r - simulate a boss drop and rolls (local output only)",
+    "|cffffd100/sr minimap|r - show / hide the minimap button",
     "|cffffd100/sr version|r - your version / how to update  (|cffffd100/sr testupdate|r simulates a new release)",
 }
 
@@ -483,10 +484,14 @@ SlashCmdList["SIMPLESR"] = function(msg)
         ns.UI_Show("ranks")
     elseif cmd == "reserves" then
         ns.UI_Show("reserves")
+    elseif cmd == "commands" then
+        ns.UI_Show("commands")
     elseif cmd == "version" or cmd == "update" then
         ns.VersionCheck.ShowPopup()
     elseif cmd == "testupdate" then
         ns.VersionCheck.Simulate()
+    elseif cmd == "minimap" then
+        ns.MinimapButton.Toggle()
     elseif cmd == "resetranks" then
         ns.ResetRanks()
     elseif cmd == "newraid" then
