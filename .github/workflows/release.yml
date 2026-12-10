@@ -1,0 +1,101 @@
+name: Release
+
+# main is protected: it only changes through merged PRs.
+# Every push to main (i.e. every merged PR) checks the version in the .toc.
+# If that version isn't released yet, it builds the installable zip and
+# publishes it as a release of THIS repo (tag v<version> on the merged commit).
+# Players download it from https://github.com/KostasSot/simplesr/releases/latest
+#
+# Uses the built-in GITHUB_TOKEN; no extra secrets needed.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the release + tag
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  ADDON: SimpleSR
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # full history + tags, for the release notes
+
+      - name: Read version from .toc
+        id: version
+        run: |
+          VERSION=$(grep -m1 '^## Version:' "$ADDON.toc" | sed 's/^## Version:[[:space:]]*//' | tr -d '\r[:space:]')
+          if [ -z "$VERSION" ]; then
+            echo "::error::No '## Version:' line found in $ADDON.toc"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this version is already released
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release ${{ steps.version.outputs.tag }} already exists. Bump '## Version:' in $ADDON.toc to publish a new one."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build addon zip
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          # The zip must contain a folder named exactly like the .toc,
+          # holding only what the game needs: the .toc + every file it lists.
+          OUT="dist/$ADDON"
+          mkdir -p "$OUT"
+          cp "$ADDON.toc" "$OUT/"
+          grep -v '^[[:space:]]*#' "$ADDON.toc" | tr -d '\r' | sed '/^[[:space:]]*$/d' | while read -r f; do
+            f="${f//\\//}"
+            mkdir -p "$OUT/$(dirname "$f")"
+            cp "$f" "$OUT/$f"
+          done
+          cd dist
+          zip -r "$ADDON.zip" "$ADDON"
+          unzip -l "$ADDON.zip"
+
+      - name: Write release notes
+        if: steps.check.outputs.exists == 'false'
+        run: |
+          # commit titles since the previous version tag
+          PREV=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          {
+            echo "## Install"
+            echo "Download **$ADDON.zip** below, close WoW and extract it into \`Interface\\AddOns\` (replace the files)."
+            echo
+            echo "## Changes"
+            if [ -n "$PREV" ]; then
+              git log "$PREV..HEAD" --no-merges --format='- %s'
+            else
+              git log --no-merges --format='- %s'
+            fi
+          } > dist/notes.md
+          cat dist/notes.md
+
+      - name: Publish release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # creates tag v<version> on the merged commit
+          gh release create "${{ steps.version.outputs.tag }}" "dist/$ADDON.zip" \
+            --target "$GITHUB_SHA" \
+            --title "SimpleSR ${{ steps.version.outputs.version }}" \
+            --notes-file dist/notes.md
