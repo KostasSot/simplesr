@@ -452,6 +452,7 @@ local HELP = {
     "|cffffd100/sr whispers on|off|r  |cffffd100/sr raidchat on|off|r  |cffffd100/sr adjust <player> <+n|-n>|r",
     "|cffffd100/sr quality <0-5>|r  |cffffd100/sr mlonly on|off|r  |cffffd100/sr consume on|off|r",
     "|cffffd100/sr test|r - simulate a boss drop and rolls (local output only)",
+    "|cffffd100/sr minimap|r - show / hide the minimap button",
     "|cffffd100/sr version|r - your version / how to update  (|cffffd100/sr testupdate|r simulates a new release)",
 }
 
@@ -487,6 +488,8 @@ SlashCmdList["SIMPLESR"] = function(msg)
         ns.VersionCheck.ShowPopup()
     elseif cmd == "testupdate" then
         ns.VersionCheck.Simulate()
+    elseif cmd == "minimap" then
+        ns.MinimapButton.Toggle()
     elseif cmd == "resetranks" then
         ns.ResetRanks()
     elseif cmd == "newraid" then

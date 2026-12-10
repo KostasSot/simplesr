@@ -26,6 +26,7 @@ working copy directly.
 | `LootTracker.lua` | `LOOT_OPENED` announcements, roll sessions, `CHAT_MSG_SYSTEM` roll parsing, `/sr test` |
 | `UI.lua` | Main window and its tabs (Raid, Loot, All Reserves, Ranks & Options, Import, Loot History, Winners) |
 | `RollUI.lua` | Roll Tracker window |
+| `MinimapButton.lua` | Minimap icon: left-click main window, right-click Roll Tracker, drag to move, `/sr minimap` hides it |
 | `.github/workflows/release.yml` | Builds the installable zip and publishes a release of this repo on push to `main` |
 | `.github/CODEOWNERS` | Auto-requests a review from `@KostasSot` on every PR |
 

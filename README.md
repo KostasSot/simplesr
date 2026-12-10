@@ -14,6 +14,7 @@ Soft Reserve (SR) loot manager for **World of Warcraft 3.3.5a** (WotLK), built f
 - **Loot + roll tracking** - on boss loot it announces hard reserves, single reservers and
   reserver-only rolls; tracks `/roll` (stacked SRs = extra rolls, ties, MS > OS) and records
   winners per raid.
+- **Minimap button** - left-click opens SimpleSR, right-click the Roll Tracker; drag to move, `/sr minimap` to hide.
 - **Update notice** - an *Update* button appears when a guildmate or raid member runs a newer version.
 
 ## Install
