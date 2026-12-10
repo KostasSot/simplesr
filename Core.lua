@@ -18,7 +18,7 @@ local strtrim, format = strtrim, string.format
 
 -- The version comes from "## Version:" in SimpleSR.toc (the release workflow reads the same line).
 ns.version = GetAddOnMetadata(addonName, "Version") or "0.0.0"
--- Public releases repo (the source repo is private)
+-- Public releases repo (downloads only; the source lives in KostasSot/simplesr)
 ns.RELEASES_URL = "https://github.com/KostasSot/simplesr-releases/releases/latest"
 
 -- Defaults --------------------------------------------------------------------
